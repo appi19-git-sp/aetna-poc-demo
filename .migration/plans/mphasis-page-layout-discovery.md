@@ -1,55 +1,64 @@
-# TriNet Home Page Redesign Plan ("uplift")
+# SharePoint Authoring Setup Plan
 
 ## Status
-**Ready to start. Execute mode is needed to begin.** You approved turning on the redesign add-on and chose the TriNet home page (/home). Turning the add-on on is a project setting change, which plan mode doesn't allow, so nothing has changed yet.
+**Planned. Execute mode is needed to begin.** You chose:
+- a separate SharePoint site, so the current site keeps using Document Authoring;
+- a new SharePoint location, since there isn't one yet;
+- the existing pages converted to Word documents.
 
-## Your question: the best way to generate content fragments and models from URLs
-**Short answer: this assistant can already do it from a URL. What it can't do on this site is create them live in AEM, because no AEM Author is connected.** Adobe has no one-click tool that I can confirm turns any URL into both models and fragments. AEM's own AI help in the content fragment editor creates variations of an existing fragment. It doesn't build models from a web page.
-
-What I can do from a URL:
-1. **Read the page.** Pull its structure and content from the published URL, the way I did for /home.
-2. **Design the model.** Turn the page's parts (hero, columns, cards and so on) into fields: text, rich text, images, multi-value fields. If you want reusable parts, the hero and cards can be separate models that the page model points to.
-3. **Create the fragments.** Fill one fragment per URL with that page's content, plus an images list to upload to Assets.
-4. **Deliver them in a form AEM can use:**
-   - **A content package** (.zip) that installs the model and fragments with Package Manager. I already made one for /home, saved in the project workspace.
-   - **JSON for AEM's content fragment API**, which a developer or script can send to an AEM author.
-   - **Created directly in AEM.** This needs an AEM as a Cloud Service author connected to the site, and your explicit go-ahead for each change.
-
-Limits on this site:
-- This site stores its content in Document Authoring, which has no content fragments.
-- The Universal Editor can't edit content fragments on Document Authoring sites. That's in Adobe's documentation.
-- Live creation needs AEM as a Cloud Service. Without it, the package or JSON is the way to go.
-
-To do this for more pages, send me the URLs and say whether you want one model shared by all pages or one per page type. This would run as a separate task after the redesign, or before it if you prefer.
+Nothing has changed yet.
 
 ## Goal
-Redesign the TriNet Aetna home page with the uplift redesign tools. The current content stays: welcome band, hero with text card, member website and contact columns, and benefit cards. The page gets a refreshed, modern design.
+Let authors write and publish this site's pages from SharePoint, using Word documents. The current site and its Document Authoring and Universal Editor setup stay as they are.
+
+## How it will work
+- **One codebase, two sites.** A new site, for example `aetna-poc-demo-sp`, uses this site's code from GitHub but reads its content from a SharePoint folder. Any code change, such as a redesign, applies to both sites.
+- **Preview and live addresses for the new site:** `main--aetna-poc-demo-sp--appi19-git.aem.page` and `main--aetna-poc-demo-sp--appi19-git.aem.live`.
+- **Authoring.** Authors edit Word documents in SharePoint, then preview and publish them with the AEM Sidekick browser extension.
+- **No Universal Editor on SharePoint.** The Universal Editor setup (pull request #7) applies only to the Document Authoring site. SharePoint authors edit in Word.
 
 ## Steps
-1. **Turn on the redesign add-on.** Add it to the project's add-on settings. The two add-ons already on stay as they are. No pages or code change in this step.
-2. **Start the redesign on your next message.** The add-on's tools become available after the setting change, once you send another message. The redesign then starts on /home.
-3. **Redesign the page.** Run uplift on the TriNet home page. It reviews the current page and design, then proposes and builds the new look. Anything it needs you to decide comes up as questions in this chat.
-4. **Protect the Florida site.** Florida and TriNet share code, with TriNet's look scoped to its own theme. Keep the redesign within the TriNet theme so the Florida home page doesn't change. Check the Florida page in the preview afterwards.
-5. **Keep the Universal Editor setup working.** Pull request #7 adds Universal Editor support to the hero, cards and columns blocks. Keep that support in any block changes, and check that the page still works with editor markup.
-6. **Review.** Compare the redesigned page with the current one in the preview and adjust it based on your feedback.
-7. **Ship on request.** Changes stay local until you ask. Code would go to a branch and pull request with a preview link. Content changes would only go to Document Authoring if you explicitly ask.
+1. **Confirm the current SharePoint setup steps.** Before anything else, I'll check Adobe's current aem.live documentation, since the connection and permission steps change over time.
+2. **Create the SharePoint location (your Microsoft 365 team).**
+   - Create a SharePoint site, or use an existing one, with a folder for the content, for example `aetna-poc-demo`.
+   - Inside it, create a `trinet` folder for the TriNet header and footer.
+3. **Give Adobe access to that folder (your Microsoft 365 administrator).** A tenant administrator approves Adobe's AEM content connection for that SharePoint site, following the steps from step 1. Only someone with tenant administrator rights can do this.
+4. **Create the new site (organization administrator).** In the Edge Delivery settings for org appi19-git:
+   - add a site that uses the code in `appi19-git/aetna-poc-demo`;
+   - set its content source to the SharePoint folder;
+   - add the authors' access rights.
+
+   This changes your Edge Delivery settings, so I'll only do it when you explicitly ask, and only with the folder address from step 2. It needs organization administrator rights. If your account doesn't have them, an administrator has to do it.
+5. **Convert the existing pages to Word documents (I do this, locally).**
+   - Pages: `index` (Florida home), `home` (TriNet home), `nav`, `footer`, `trinet/nav` and `trinet/footer`.
+   - Each document has the same sections, blocks (as tables), section styles, page settings (title, description, theme, header and footer) and images.
+   - I'll check each document against the current page before handing it over.
+6. **Upload the documents to SharePoint (you).** Put them in the matching folders, keeping the same names. I have no access to your SharePoint.
+7. **Preview and check.** Preview each page with the Sidekick. I'll compare the new site's preview with the current site: layout, both themes, headers, footers, images and icons.
+8. **Publish (you).** Publish the pages with the Sidekick once they look right.
 
 ## Checklist
 - [ ] Switch to Execute mode
-- [ ] Turn on the redesign add-on, keeping the existing add-ons on
-- [ ] Send one more message so the redesign tools load
-- [ ] Run the uplift redesign on the TriNet home page (/home)
-- [ ] Answer any design questions the redesign raises
-- [ ] Check the redesigned /home in the preview: layout, colors, fonts, mobile view
-- [ ] Check that the Florida home page (/) is unchanged
-- [ ] Check that Universal Editor support still works in the changed blocks
-- [ ] Review and refine the result with you
-- [ ] On your request, commit the code to a branch and open a pull request with a preview link
-- [ ] Optional: send the URLs to turn into content fragments, and choose a shared model or one per page type
-- [ ] Optional: choose how to deliver them: content package, API JSON, or created directly in a connected AEM as a Cloud Service author
+- [ ] Confirm the new site's name (proposed: `aetna-poc-demo-sp`)
+- [ ] Check Adobe's current SharePoint setup steps
+- [ ] Your Microsoft 365 team: create the SharePoint site and the content folder, with a `trinet` subfolder
+- [ ] Send me the folder address
+- [ ] Your Microsoft 365 tenant administrator: approve Adobe's AEM content connection for that SharePoint site
+- [ ] On your explicit request: add the new site to the Edge Delivery settings, using the shared code and the SharePoint content source
+- [ ] Add author access for the new site
+- [ ] Convert the six pages to Word documents (`index`, `home`, `nav`, `footer`, `trinet/nav`, `trinet/footer`)
+- [ ] Check each document's blocks, section styles, page settings and images against the current pages
+- [ ] You: upload the documents to the matching SharePoint folders
+- [ ] Preview each page with the Sidekick
+- [ ] Compare the new site's preview with the current site, for Florida and TriNet
+- [ ] You: publish the pages when they look right
+- [ ] Tell authors how to work: edit in Word, then preview and publish with the Sidekick
 
-## Out of scope
-- The Florida home page. It stays unchanged unless you ask.
-- Uploading to Document Authoring, previewing or publishing without your explicit request.
-- Adding the Universal Editor setting in Document Authoring. That still waits for your DX handle.
-- Creating content fragments directly in AEM. No AEM Author is connected to this site.
+## What stays the same
+- The current site, its Document Authoring content, and the preview and live sites.
+- The code, which both sites share. No code changes are needed for SharePoint.
+- The Universal Editor work (pull request #7) and the Document Authoring editor setting that still waits for your DX handle.
+
+## Other open items
+- **TriNet home redesign ("uplift"):** waiting to turn on the redesign add-on, which needs Execute mode. A redesign would change the code, so it would apply to both sites.
+- **Content fragments from URLs:** I can build models and fragments as an installable package or as API-ready JSON. Creating them directly in AEM needs a connected AEM as a Cloud Service author.
