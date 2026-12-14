@@ -9,6 +9,7 @@ import columnsDividerParser from './parsers/columns-divider.js';
 import cardsIconParser from './parsers/cards-icon.js';
 import cleanupTransformer from './transformers/trinetaetna-cleanup.js';
 import sectionsTransformer from './transformers/trinetaetna-sections.js';
+import pageCorrectionsTransformer from './transformers/trinetaetna-page-corrections.js';
 
 const PAGE_TEMPLATE = {
   "name": "trinet-home",
@@ -105,7 +106,8 @@ const parsers = {
 const sectionTransformers = [sectionsTransformer];
 const fragmentTransformers = [];
 const lateTransformers = [...sectionTransformers, ...fragmentTransformers];
-const transformers = [cleanupTransformer, ...lateTransformers];
+const correctionTransformers = [pageCorrectionsTransformer];
+const transformers = [cleanupTransformer, ...lateTransformers, ...correctionTransformers];
 const earlyTransformers = transformers.filter((fn) => !lateTransformers.includes(fn));
 // Catalog selectors (pageInstances, pageCleanup) count the <script> and <hr> elements the importer
 // removes before transform, so a catalog template finds its targets in preprocess.

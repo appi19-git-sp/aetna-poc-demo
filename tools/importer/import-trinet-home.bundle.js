@@ -445,6 +445,58 @@ var CustomImportScript = (() => {
     }
   }
 
+  // tools/importer/transformers/trinetaetna-page-corrections.js
+  var CORRECTIONS = {
+    // '<page URL: origin and path, no trailing slash, query or hash>': [(main, document) => { ... }],
+    "https://www.trinetaetna.com/home": [
+      // Add a page description; the metadata block reads it from the head after afterTransform.
+      (main, document2) => {
+        const content = "Aetna benefits for TriNet worksite employees: member website access, TriNet contact info, and medical, dental and vision coverage details.";
+        [["name", "description"], ["property", "og:description"]].forEach(([attr, value]) => {
+          let tag = document2.head.querySelector(`meta[${attr}="${value}"]`);
+          if (!tag) {
+            tag = document2.createElement("meta");
+            tag.setAttribute(attr, value);
+            document2.head.appendChild(tag);
+          }
+          tag.setAttribute("content", content);
+        });
+      }
+    ]
+  };
+  var FRAGMENT_CORRECTIONS = {
+    // '<fragment document path, e.g. fragments/authors/jane-doe>': [(fragment, document) => { ... }],
+  };
+  var pageKey = (u) => {
+    try {
+      const { origin, pathname } = new URL(u);
+      return `${origin}${pathname.replace(/\/$/, "")}`;
+    } catch (e) {
+      return u;
+    }
+  };
+  var fragmentKey = (p) => String(p).replace(/\\/g, "/").replace(/\.plain\.html$/, "").split("/").reduce((parts, part) => {
+    if (part === "..") parts.pop();
+    else if (part && part !== ".") parts.push(part);
+    return parts;
+  }, []).join("/");
+  function applyCorrections(element, payload, pageCorrections, fragmentCorrections) {
+    const { document: document2, params } = payload || {};
+    if (!document2 || !params) return;
+    if (element === document2.body) {
+      if (!params.originalURL) return;
+      (pageCorrections[pageKey(params.originalURL)] || []).forEach((fix) => fix(element, document2));
+      return;
+    }
+    const fragment = (params.fragments || []).find((f) => f.element === element);
+    if (!fragment || typeof fragment.path !== "string") return;
+    (fragmentCorrections[fragmentKey(fragment.path)] || []).forEach((fix) => fix(element, document2));
+  }
+  function transform3(hookName, element, payload) {
+    if (hookName !== "afterTransform") return;
+    applyCorrections(element, payload, CORRECTIONS, FRAGMENT_CORRECTIONS);
+  }
+
   // tools/importer/import-trinet-home.js
   var PAGE_TEMPLATE = {
     "name": "trinet-home",
@@ -536,7 +588,8 @@ var CustomImportScript = (() => {
   var sectionTransformers = [transform2];
   var fragmentTransformers = [];
   var lateTransformers = [...sectionTransformers, ...fragmentTransformers];
-  var transformers = [transform, ...lateTransformers];
+  var correctionTransformers = [transform3];
+  var transformers = [transform, ...lateTransformers, ...correctionTransformers];
   var earlyTransformers = transformers.filter((fn) => !lateTransformers.includes(fn));
   var CATALOG = Boolean(PAGE_TEMPLATE.pageCleanup || PAGE_TEMPLATE.blocks.some((b) => b.pageInstances));
   function executeTransformers(hookName, element, payload, list = transformers) {
@@ -552,7 +605,7 @@ var CustomImportScript = (() => {
   }
   function findBlocksOnPage(document2, template, url) {
     const pageBlocks = [];
-    const pageKey = (u) => {
+    const pageKey2 = (u) => {
       try {
         const { origin, pathname } = new URL(u);
         return `${origin}${pathname.replace(/\/$/, "")}`;
@@ -560,7 +613,7 @@ var CustomImportScript = (() => {
         return u;
       }
     };
-    const key = pageKey(url);
+    const key = pageKey2(url);
     const claim = (blockDef, selector) => {
       let matches = [];
       try {
@@ -574,7 +627,7 @@ var CustomImportScript = (() => {
       });
     };
     template.blocks.forEach((blockDef) => {
-      const entry = Object.entries(blockDef.pageInstances || {}).find(([u]) => pageKey(u) === key);
+      const entry = Object.entries(blockDef.pageInstances || {}).find(([u]) => pageKey2(u) === key);
       (entry ? entry[1] : []).forEach((selector) => claim(blockDef, selector));
     });
     template.blocks.forEach((blockDef) => (blockDef.instances || []).forEach((selector) => claim(blockDef, selector)));
